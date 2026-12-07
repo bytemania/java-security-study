@@ -16,7 +16,7 @@ public final class Main {
         return Security.getProvider(BouncyCastleProvider.PROVIDER_NAME);
     }
 
-    public static void main(String[] args) throws Exception {
+    static void main() throws Exception {
         Provider provider = registerProvider();
         System.out.println("Provider: " + provider.getName());
         System.out.println("Version:  " + provider.getVersionStr());
