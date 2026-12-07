@@ -1,0 +1,34 @@
+# Java Security / Bouncy Castle study
+
+Java 25, Gradle 9 (Kotlin DSL), Bouncy Castle.
+
+## Layout
+
+    settings.gradle.kts          lists the modules and includes build-logic
+    build.gradle.kts             parent only, no source
+    gradle/libs.versions.toml    all versions
+    build-logic/                 convention plugin `study.java-conventions`
+    chapter01-asn1/              Chapter 1: ASN.1
+
+## Commands
+
+    ./gradlew build                      # compile and test everything
+    ./gradlew :chapter01-asn1:run        # run a chapter
+    ./gradlew :chapter01-asn1:test       # test one chapter
+
+## Adding a chapter
+
+1. Create `chapterNN-<topic>/build.gradle.kts`:
+
+       plugins {
+           id("study.java-conventions")
+       }
+
+       application {
+           mainClass = "com.crypto.<topic>.Main"
+       }
+
+2. Add `include("chapterNN-<topic>")` to `settings.gradle.kts`.
+3. Add sources under `src/main/java` and tests under `src/test/java`.
+
+A JDK 25 must be installed locally; no toolchain download repository is configured.

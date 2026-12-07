@@ -1,0 +1,32 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Study repo for Java security and Bouncy Castle, following a book (`java_security.pdf`, kept outside the repo; currently a draft with one chapter, ASN.1).
+
+## Commands
+
+```bash
+./gradlew build                          # compile and test all modules
+./gradlew :chapter01-asn1:run            # run a chapter's Main
+./gradlew :chapter01-asn1:test           # test one chapter
+./gradlew :chapter01-asn1:test --tests 'com.crypto.asn1.MainTest.bouncyCastleProviderLoads'
+```
+
+There is no separate lint task; `javac` runs with `-Xlint:all`.
+
+## Architecture
+
+- The root project is a parent only: no source and no plugins.
+- `build-logic/` is an included build providing the convention plugin `study.java-conventions` (`java` + `application`, toolchain, Bouncy Castle, JUnit 5, test logging). Shared configuration goes there; a module's `build.gradle.kts` only applies the plugin and sets `application.mainClass`.
+- `gradle/libs.versions.toml` holds all versions, including the Java version. `build-logic` imports the same file, and the convention plugin reads it through `VersionCatalogsExtension` (`libs.findLibrary(...)`) because type-safe accessors are unavailable in precompiled script plugins.
+- Repositories are declared only in `settings.gradle.kts` (`FAIL_ON_PROJECT_REPOS`).
+- JUnit is deliberately on the 5.x line.
+- The configuration cache is enabled, so build logic must be compatible with it.
+- A local JDK 25 is required; no toolchain download repository is configured.
+
+## Chapter modules
+
+Each book chapter is one module named `chapterNN-<topic>` with package `com.crypto.<topic>`, matching the package names in the book's listings. Add it with `include(...)` in `settings.gradle.kts` and list it in `README.md`.
+
+Each module's `Main` registers `BouncyCastleProvider` and prints its name and version, and one test checks that the provider loads.
