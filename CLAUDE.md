@@ -30,3 +30,18 @@ There is no separate lint task; `javac` runs with `-Xlint:all`.
 Each book chapter is one module named `chapterNN-<topic>` with package `com.crypto.<topic>`, matching the package names in the book's listings. Add it with `include(...)` in `settings.gradle.kts` and list it in `README.md`.
 
 Each module's `Main` registers `BouncyCastleProvider` and prints its name and version, and one test checks that the provider loads.
+
+## Java style
+
+Use Java 25 patterns, also when the code comes from a book listing that is written in an older style.
+
+- Declare the entry point as `static void main()`: no `public` and no `String[] args` unless the arguments are used.
+- Print with `IO.println`, not `System.out.println`.
+
+```java
+public class ExampleDemo {
+    static void main() {
+        IO.println("Hello");
+    }
+}
+```

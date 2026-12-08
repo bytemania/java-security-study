@@ -18,11 +18,11 @@ public final class Main {
 
     static void main() throws Exception {
         Provider provider = registerProvider();
-        System.out.println("Provider: " + provider.getName());
-        System.out.println("Version:  " + provider.getVersionStr());
-        System.out.println("Info:     " + provider.getInfo());
+        IO.println("Provider: " + provider.getName());
+        IO.println("Version:  " + provider.getVersionStr());
+        IO.println("Info:     " + provider.getInfo());
 
         // Chapter 1.7 tutorial: send a profile as DER and BER over a socket.
-        new NodeRunner().main();
+        NodeRunner.main();
     }
 }

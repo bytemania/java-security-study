@@ -9,6 +9,7 @@ Java 25, Gradle 9 (Kotlin DSL), Bouncy Castle.
     gradle/libs.versions.toml    all versions
     build-logic/                 convention plugin `study.java-conventions`
     chapter01-asn1/              Chapter 1: ASN.1
+    chapter02-overview/          Chapter 2: Overview
 
 ## Commands
 

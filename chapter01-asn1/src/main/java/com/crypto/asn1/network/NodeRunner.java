@@ -22,8 +22,8 @@ public class NodeRunner {
     private static final HexFormat HEX = HexFormat.ofDelimiter(" ").withUpperCase();
     private static final CountDownLatch serverReady = new CountDownLatch(1);
 
-    // Java 25 (JEP 512): instance main, no "public static" or String[] required
-    public void main() throws Exception {
+    // Java 25 (JEP 512): no String[] required; public because Main calls it from another package
+    public static void main() throws Exception {
         // Start Receiver Node (Server) on a virtual thread
         var receiver = Thread.ofVirtual()
                 .name("receiver-node")
