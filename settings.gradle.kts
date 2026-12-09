@@ -16,3 +16,4 @@ rootProject.name = "java-security-study"
 // One module per book chapter.
 include("chapter01-asn1")
 include("chapter02-overview")
+include("chapter03-ciphers")
