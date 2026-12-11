@@ -17,3 +17,5 @@ rootProject.name = "java-security-study"
 include("chapter01-asn1")
 include("chapter02-overview")
 include("chapter03-ciphers")
+include("chapter04-digests")
+include("appendix")

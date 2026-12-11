@@ -11,6 +11,8 @@ Java 25, Gradle 9 (Kotlin DSL), Bouncy Castle.
     chapter01-asn1/              Chapter 1: ASN.1
     chapter02-overview/          Chapter 2: Overview
     chapter03-ciphers/           Chapter 3: Block and Stream Ciphers
+    chapter04-digests/           Chapter 4: Message Digests, MACs, KDFs and XOFs
+    appendix/                    Appendix C: Merkle trees (package com.crypto.appendix.c)
 
 ## Commands
 
