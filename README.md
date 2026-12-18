@@ -15,6 +15,7 @@ Java 25, Gradle 9 (Kotlin DSL), Bouncy Castle.
     chapter05-authenc/           Chapter 5: Authenticated Encryption
     chapter06-pbkdf/             Chapter 6: Password-Based Key Generation and Key Splitting
     chapter07-signatures/        Chapter 7: Digital Signatures
+    chapter08-keytransport/      Chapter 8: Key Transport, Key Agreement and Key Exchange
     appendix/                    Appendix A: installation check (com.crypto.appendix.a), Appendix C: Merkle trees (com.crypto.appendix.c)
 
 ## Commands
