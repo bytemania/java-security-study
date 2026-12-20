@@ -1,6 +1,10 @@
 pluginManagement {
     // Makes the plugins defined in build-logic/ available to every module.
     includeBuild("build-logic")
+    plugins {
+        // Spring Boot plugin, for the Spring Boot TLS tutorial (appendix-pqtls).
+        id("org.springframework.boot") version "4.2.1"
+    }
 }
 
 dependencyResolutionManagement {
@@ -24,3 +28,5 @@ include("chapter06-pbkdf")
 include("chapter07-signatures")
 include("chapter08-keytransport")
 include("chapter09-x509")
+include("chapter10-keystore")
+include("appendix-pqtls:server", "appendix-pqtls:client")

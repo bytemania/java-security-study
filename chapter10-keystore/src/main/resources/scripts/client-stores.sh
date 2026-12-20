@@ -7,7 +7,8 @@ set -euo pipefail
 dir=${1:-$(mktemp -d)}
 mkdir -p "$dir"
 here=$(cd "$(dirname "$0")" && pwd)
-"$here/self-signed-localhost.sh" "$dir" > /dev/null 2>&1
+# server.p12 and trust.p12 come from the chapter 9 script (listing "self-signed certificate for localhost")
+"$here/../../../../../chapter09-x509/src/main/resources/scripts/self-signed-localhost.sh" "$dir" > /dev/null 2>&1
 cd "$dir"
 echo "working in $dir"
 
