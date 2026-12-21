@@ -19,6 +19,7 @@ Java 25, Gradle 9 (Kotlin DSL), Bouncy Castle.
     chapter09-x509/              Chapter 9: X.509 Certificates and Attribute Certificates
     chapter10-keystore/          Chapter 10: Key and Certificate Storage
     chapter11-revocation/        Chapter 11: Certificate Revocation and Certificate Paths
+    chapter12-certreq/           Chapter 12: Certification Requests and Certificate Management
     appendix/                    Appendix A: installation check (com.crypto.appendix.a), Appendix C: Merkle trees (com.crypto.appendix.c)
     appendix-pqtls/              Appendix: post-quantum TLS hello with Spring Boot (server/, client/, make-stores.sh; com.crypto.hello)
 
