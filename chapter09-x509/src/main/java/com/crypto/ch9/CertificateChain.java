@@ -147,7 +147,7 @@ class CertificateChain {
         CertificateFactory cf = CertificateFactory.getInstance("X.509");
         PKIXParameters params =
             new PKIXParameters(Set.of(new TrustAnchor(root, null)));
-        params.setRevocationEnabled(false);   // revocation: the next chapter
+        params.setRevocationEnabled(false);   // revocation: see chapter 11
         CertPathValidator validator = CertPathValidator.getInstance("PKIX");
         CertPath path = cf.generateCertPath(List.of(server, ca));
         validator.validate(path, params);
