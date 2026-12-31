@@ -1,6 +1,8 @@
 # Java Security / Bouncy Castle study
 
-Java 25, Gradle 9 (Kotlin DSL), Bouncy Castle.
+The programs of the book *Java Security* (volume 1 of 3): [notes](https://github.com/bytemania/java-security-notes), with the PDF, EPUB and MOBI on its [releases page](https://github.com/bytemania/java-security-notes/releases). Java 25, Gradle 9 (Kotlin DSL), Bouncy Castle.
+
+The programs are those of the listings, in the style of Java 25: `static void main()` and `IO.println`.
 
 ## Layout
 
@@ -12,7 +14,7 @@ Java 25, Gradle 9 (Kotlin DSL), Bouncy Castle.
     chapter02-overview/          Chapter 2: Overview
     chapter03-ciphers/           Chapter 3: Block and Stream Ciphers
     chapter04-digests/           Chapter 4: Message Digests, MACs, KDFs and XOFs
-    chapter05-authenc/           Chapter 5: Authenticated Encryption
+    chapter05-authenc/           Chapter 5: Authenticated Modes, Key Wrapping and the SealedObject
     chapter06-pbkdf/             Chapter 6: Password-Based Key Generation and Key Splitting
     chapter07-signatures/        Chapter 7: Digital Signatures
     chapter08-keytransport/      Chapter 8: Key Transport, Key Agreement and Key Exchange
@@ -20,8 +22,9 @@ Java 25, Gradle 9 (Kotlin DSL), Bouncy Castle.
     chapter10-keystore/          Chapter 10: Key and Certificate Storage
     chapter11-revocation/        Chapter 11: Certificate Revocation and Certificate Paths
     chapter12-certreq/           Chapter 12: Certification Requests and Certificate Management
+    examples/                    custom.security, for PrecedenceAndSelectionDemo (chapter 2)
     appendix/                    Appendix A: installation check (com.crypto.appendix.a), Appendix C: Merkle trees (com.crypto.appendix.c)
-    appendix-pqtls/              Appendix: post-quantum TLS hello with Spring Boot (server/, client/, make-stores.sh; com.crypto.hello)
+    appendix-pqtls/              Appendix D: post-quantum TLS hello with Spring Boot (server/, client/, make-stores.sh; com.crypto.hello)
 
 ## Commands
 

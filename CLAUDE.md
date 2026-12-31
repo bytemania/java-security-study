@@ -2,7 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Study repo for Java security and Bouncy Castle, following a book (`java_security.pdf`, kept outside the repo; currently a draft with one chapter, ASN.1).
+The programs of the book *Java Security* (LaTeX notes in `../tex/java_security`, public as `bytemania/java-security-notes`; 12 chapters and four appendices). The book and this repo hold the same programs: change both together, and run the program again for the output printed in the book.
+
+Only the style may differ from a listing: `static void main()`, `IO.println("...".formatted(...))` for `printf`, imports, and the package of the appendix programs.
 
 ## Commands
 
@@ -31,9 +33,9 @@ There is no separate lint task; `javac` runs with `-Xlint:all`.
 
 ## Chapter modules
 
-Each book chapter is one module named `chapterNN-<topic>` with package `com.crypto.<topic>`, matching the package names in the book's listings. Add it with `include(...)` in `settings.gradle.kts` and list it in `README.md`.
+Each book chapter is one module named `chapterNN-<topic>` with the package of the book's listings: `com.crypto.asn1` for chapter 1, `com.crypto.ch1` for chapter 2, and `com.crypto.ch<N>` from chapter 3 on. Add it with `include(...)` in `settings.gradle.kts` and list it in `README.md`.
 
-Each module's `Main` registers `BouncyCastleProvider` and prints its name and version, and one test checks that the provider loads.
+Only chapter 1 has a `Main` class (it registers `BouncyCastleProvider` and prints its name and version) and JUnit tests. The other modules are checked by running every program (see CI).
 
 ## Java style
 

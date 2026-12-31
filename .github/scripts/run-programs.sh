@@ -71,6 +71,20 @@ for module in "$ROOT"/chapter* "$ROOT/appendix"; do
     done < <(grep -rlE '^ +(public )?static void main\(' --include='*.java' "$module/src/main/java" | sort)
 done
 
+# The runs of the book that need options: a security file, or key stores
+installed() { echo "$ROOT/$1/build/install/$1/lib/*"; }
+run chapter02-overview/PrecedenceAndSelectionDemo-custom.security \
+    java -Djava.security.properties="$ROOT/examples/custom.security" \
+    -cp "$(installed chapter02-overview)" com.crypto.ch1.PrecedenceAndSelectionDemo
+run appendix/InstallCheck-bc.security \
+    java -Djava.security.properties="$ROOT/appendix/bc.security" \
+    -cp "$(installed appendix)" com.crypto.appendix.a.InstallCheck
+stores="$WORK/chapter10-keystore/LoadStores"
+run chapter10-keystore/DefaultStores-both-stores \
+    java -Djavax.net.ssl.keyStore="$stores/server.p12" -Djavax.net.ssl.keyStorePassword=changeit \
+    -Djavax.net.ssl.trustStore="$stores/trust.p12" -Djavax.net.ssl.trustStorePassword=changeit \
+    -cp "$(installed chapter10-keystore)" com.crypto.ch10.DefaultStores
+
 while read -r script; do
     run "${script#"$ROOT"/}" "$script"
 done < <(find "$ROOT"/chapter*/src/main/resources "$ROOT/appendix-pqtls" \
