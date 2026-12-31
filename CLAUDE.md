@@ -25,6 +25,10 @@ There is no separate lint task; `javac` runs with `-Xlint:all`.
 - The configuration cache is enabled, so build logic must be compatible with it.
 - A local JDK 25 is required; no toolchain download repository is configured.
 
+## CI
+
+`.github/workflows/ci.yml` runs on pushes to `main`/`master` only, on macOS runners, like the CI of the network programs (volume 2): `./gradlew build`, then every class with a `static void main` and every shell script through `.github/scripts/run-programs.sh` (about six minutes; run `./gradlew installDist` first to use it locally). A program that needs arguments or files must get them there, or go on its `SKIP` list with the reason.
+
 ## Chapter modules
 
 Each book chapter is one module named `chapterNN-<topic>` with package `com.crypto.<topic>`, matching the package names in the book's listings. Add it with `include(...)` in `settings.gradle.kts` and list it in `README.md`.

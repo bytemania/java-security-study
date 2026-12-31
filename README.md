@@ -29,6 +29,10 @@ Java 25, Gradle 9 (Kotlin DSL), Bouncy Castle.
     ./gradlew :chapter01-asn1:run        # run a chapter
     ./gradlew :chapter01-asn1:test       # test one chapter
 
+    ./gradlew installDist && .github/scripts/run-programs.sh   # run every program and script
+
+GitHub builds and tests the project and runs every program on each push to `main` ([ci.yml](.github/workflows/ci.yml)).
+
 ## Adding a chapter
 
 1. Create `chapterNN-<topic>/build.gradle.kts`:
