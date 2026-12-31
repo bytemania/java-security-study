@@ -36,7 +36,7 @@ public class PaddingFailures {
         for (int trial = 0; trial < 1000; trial++) {
             // plain CBC: flip one bit anywhere in the ciphertext
             byte[] copy = plain.clone();
-            copy[random.nextInt(copy.length)] ^= 1 << random.nextInt(8);
+            copy[random.nextInt(copy.length)] ^= (byte) (1 << random.nextInt(8));
             cbc.init(Cipher.DECRYPT_MODE, Demo.KEY, iv);
             try {
                 cbc.doFinal(copy);
@@ -47,7 +47,7 @@ public class PaddingFailures {
 
             // encrypt-then-MAC: flip one bit anywhere in the sealed message
             copy = sealed.clone();
-            copy[random.nextInt(copy.length)] ^= 1 << random.nextInt(8);
+            copy[random.nextInt(copy.length)] ^= (byte) (1 << random.nextInt(8));
             try {
                 open(copy);
             } catch (GeneralSecurityException e) {

@@ -113,21 +113,29 @@ class OcspRoundTrip {
             new JcaContentVerifierProviderBuilder().build(ca.getPublicKey()));
         boolean ocspSigning = ExtendedKeyUsage.fromExtensions(rCert.getExtensions())
             .hasKeyPurposeId(KeyPurposeId.id_kp_OCSPSigning);
+        Date now = new Date();
         IO.println("responder cert : issued by the CA " + issuedByCa
-            + ", OCSPSigning " + ocspSigning);
+            + ", OCSPSigning " + ocspSigning + ", in date "
+            + rCert.isValidOn(now));
         IO.println("signature      : " + basic.isSignatureValid(
             new JcaContentVerifierProviderBuilder().build(rCert)));
         byte[] echoed = DEROctetString.getInstance(basic.getExtension(
             OCSPObjectIdentifiers.id_pkix_ocsp_nonce).getParsedValue()).getOctets();
         IO.println("nonce echoed   : " + Arrays.equals(nonce, echoed));
+        Req[] asked = new OCSPReq(request).getRequestList();
         for (SingleResp r : basic.getResponses()) {
+            boolean mine = Arrays.stream(asked)
+                .anyMatch(q -> q.getCertID().equals(r.getCertID()));
+            boolean current = !now.before(r.getThisUpdate())
+                && now.before(r.getNextUpdate());
             Object s = r.getCertStatus();
             String status = s == CertificateStatus.GOOD ? "good"
                 : s instanceof RevokedStatus rs ? "revoked, reason "
                     + rs.getRevocationReason()
                 : "unknown";
             IO.println("serial " + r.getCertID().getSerialNumber()
-                + "    : " + status + ", valid for "
+                + "    : " + status + ", asked for " + mine + ", current "
+                + current + ", valid for "
                 + Duration.between(r.getThisUpdate().toInstant(),
                     r.getNextUpdate().toInstant()).toDays() + " days");
         }

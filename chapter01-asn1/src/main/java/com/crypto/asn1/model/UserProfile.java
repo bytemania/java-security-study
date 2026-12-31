@@ -27,7 +27,8 @@ public record UserProfile(String name, int age, LocalDate dateOfBirth,
                 yield new UserProfile(
                         DERUTF8String.getInstance(seq.getObjectAt(0)).getString(),
                         ASN1Integer.getInstance(seq.getObjectAt(1)).intValueExact(),
-                        LocalDate.parse(DERIA5String.getInstance(seq.getObjectAt(2)).getString()),
+                        LocalDate.parse(DERIA5String.getInstance(
+                                seq.getObjectAt(2)).getString()),
                         UserProfileMetadata.getInstance(seq.getObjectAt(3)));
             }
         };

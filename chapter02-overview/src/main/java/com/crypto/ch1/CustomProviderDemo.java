@@ -39,6 +39,8 @@ public class CustomProviderDemo {
 
     // 2. The provider: maps (service type, algorithm) to the implementing class
     public static final class StudyProvider extends Provider {
+        private static final long serialVersionUID = 1L;
+
         public StudyProvider() {
             super("Study", "1.0", "Study provider with a toy XOR digest");
             putService(new Service(this, "MessageDigest", "XOR",

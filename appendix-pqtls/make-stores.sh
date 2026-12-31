@@ -3,7 +3,7 @@
 set -e
 dir=$1; shift; key=("$@")
 mkdir -p "$dir"; cd "$dir"
-kt() { keytool "$@" -storepass "$STORE_PASSWORD"; }
+kt() { keytool "$@" -storepass:env STORE_PASSWORD; }
 
 # 1. A private CA, and a trust store that holds only its certificate
 kt -genkeypair -keystore ca.p12 -alias ca "${key[@]}" -dname "CN=Hello Root CA" \

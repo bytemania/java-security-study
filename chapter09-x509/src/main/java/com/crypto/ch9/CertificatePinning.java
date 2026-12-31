@@ -11,14 +11,24 @@ import java.security.MessageDigest;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.SecureRandom;
+import java.security.cert.CertPathBuilder;
+import java.security.cert.CertStore;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
+import java.security.cert.CollectionCertStoreParameters;
+import java.security.cert.PKIXBuilderParameters;
+import java.security.cert.PKIXCertPathBuilderResult;
+import java.security.cert.TrustAnchor;
+import java.security.cert.X509CertSelector;
 import java.security.cert.X509Certificate;
 import java.security.spec.ECGenParameterSpec;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
@@ -49,7 +59,7 @@ class CertificatePinning {
             MessageDigest.getInstance("SHA-256").digest(key.getEncoded()));
     }
 
-    /** Runs the normal PKIX checks first, then requires a pinned key in the chain. */
+    /** Runs the normal PKIX checks, then requires a pinned key in the valid path. */
     static class PinningTrustManager extends X509ExtendedTrustManager {
         final X509ExtendedTrustManager pkix;
         final Set<String> pins;
@@ -59,17 +69,37 @@ class CertificatePinning {
             this.pins = pins;
         }
 
-        void checkPins(X509Certificate[] chain) throws CertificateException {
-            for (X509Certificate c : chain) {
-                try {
+        void checkPins(X509Certificate[] sent) throws CertificateException {
+            try {
+                for (Certificate c : validPath(sent)) {
                     if (pins.contains(pin(c.getPublicKey()))) {
                         return;
                     }
-                } catch (Exception e) {
-                    throw new CertificateException(e);
                 }
+            } catch (Exception e) {
+                throw new CertificateException(e);
             }
-            throw new CertificateException("no pinned public key in the chain");
+            throw new CertificateException("no pinned public key in the path");
+        }
+
+        /** The path from the server's certificate to a root, without extras. */
+        List<Certificate> validPath(X509Certificate[] sent) throws Exception {
+            Set<TrustAnchor> anchors = new HashSet<>();
+            for (X509Certificate root : pkix.getAcceptedIssuers()) {
+                anchors.add(new TrustAnchor(root, null));
+            }
+            X509CertSelector server = new X509CertSelector();
+            server.setCertificate(sent[0]);
+            PKIXBuilderParameters params = new PKIXBuilderParameters(anchors, server);
+            params.addCertStore(CertStore.getInstance("Collection",
+                new CollectionCertStoreParameters(List.of(sent))));
+            params.setRevocationEnabled(false);  // the trust manager's task
+            PKIXCertPathBuilderResult result = (PKIXCertPathBuilderResult)
+                CertPathBuilder.getInstance("PKIX").build(params);
+            List<Certificate> path =
+                new ArrayList<>(result.getCertPath().getCertificates());
+            path.add(result.getTrustAnchor().getTrustedCert());
+            return path;
         }
 
         @Override
@@ -141,7 +171,8 @@ class CertificatePinning {
 
     /** A TLS server with the given key and chain; returns its port. */
     static int server(PrivateKey key, X509Certificate... chain) throws Exception {
-        KeyStore ks = KeyStore.getInstance("PKCS12");
+        // a PKCS12 store refuses the attacker's false chain; JKS does not check it
+        KeyStore ks = KeyStore.getInstance("JKS");
         ks.load(null, null);
         ks.setKeyEntry("server", key, PW, chain);
         KeyManagerFactory kmf = KeyManagerFactory.getInstance(
@@ -221,6 +252,8 @@ class CertificatePinning {
         X509Certificate fake = issue("CN=www.example.com", evilKeys.getPublic(),
             "CN=Inspection Proxy CA", evilRoot.getPrivate(), false);
         int attacker = server(evilKeys.getPrivate(), fake, rogue);
+        // the real CA's certificate is public: the attacker appends it as a decoy
+        int decoy = server(evilKeys.getPrivate(), fake, rogue, ca);
 
         // pin the issuing CA's key, and a backup key kept offline for a new CA
         Set<String> pins = Set.of(pin(caKeys.getPublic()), pin(ecKeys().getPublic()));
@@ -238,5 +271,6 @@ class CertificatePinning {
         IO.println("rogue CA added, issuing CA's key pinned");
         IO.println("  real server : " + connect(pinned, genuine));
         IO.println("  attacker    : " + connect(pinned, attacker));
+        IO.println("  with decoy  : " + connect(pinned, decoy));
     }
 }

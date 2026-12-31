@@ -21,7 +21,8 @@ class CryptoInventory {
 
     // algorithm names that Shor's algorithm breaks
     static final Set<String> SHOR = Set.of("RSA", "EC", "DSA", "DiffieHellman",
-        "DH", "ECDH", "XDH", "EdDSA", "Ed25519", "Ed448", "X25519", "X448");
+        "DH", "ECDH", "XDH", "DHKEM", "EdDSA", "Ed25519", "Ed448", "X25519",
+        "X448");
 
     static void workload() throws Exception {
         KeyPair rsa = KeyPairGenerator.getInstance("RSA").generateKeyPair();
@@ -63,8 +64,9 @@ class CryptoInventory {
             "quantum-vulnerable"));
         found.forEach((k, v) -> {
             String alg = k.substring(k.indexOf(' ') + 1);
-            boolean shor = SHOR.contains(alg) || alg.endsWith("withRSA")
-                || alg.endsWith("withECDSA") || alg.endsWith("withDSA");
+            // also RSA/ECB/OAEP..., RSASSA-PSS, SHA256withRSAandMGF1, ...
+            boolean shor = SHOR.contains(alg) || alg.startsWith("RSA")
+                || alg.matches(".*with(RSA|ECDSA|DSA).*");
             IO.println("%-30s %-10s %s".formatted(k, v, shor ? "yes (Shor)" : ""));
         });
         Files.delete(file);

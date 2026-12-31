@@ -12,6 +12,7 @@ import java.security.GeneralSecurityException;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.KeyStore;
+import java.security.MessageDigest;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.SecureRandom;
@@ -31,7 +32,9 @@ import javax.net.ssl.X509TrustManager;
 import org.bouncycastle.asn1.est.AttrOrOID;
 import org.bouncycastle.asn1.est.CsrAttrs;
 import org.bouncycastle.asn1.pkcs.Attribute;
+import org.bouncycastle.asn1.x500.RDN;
 import org.bouncycastle.asn1.x500.X500Name;
+import org.bouncycastle.asn1.x500.style.BCStyle;
 import org.bouncycastle.asn1.x509.BasicConstraints;
 import org.bouncycastle.asn1.x509.Extension;
 import org.bouncycastle.asn1.x509.GeneralName;
@@ -150,7 +153,9 @@ class EstEnrol {
         server.createContext(EST + "simpleenroll", ex -> {
             String basic = "Basic " + Base64.getEncoder().encodeToString(
                 (USER + ":" + new String(PASSWORD)).getBytes(StandardCharsets.UTF_8));
-            if (!basic.equals(ex.getRequestHeaders().getFirst("Authorization"))) {
+            String sent = ex.getRequestHeaders().getFirst("Authorization");
+            if (sent == null || !MessageDigest.isEqual(basic.getBytes(
+                    StandardCharsets.UTF_8), sent.getBytes(StandardCharsets.UTF_8))) {
                 ex.getResponseHeaders()
                     .add("WWW-Authenticate", "Basic realm=\"est\"");
                 ex.sendResponseHeaders(401, -1);
@@ -165,7 +170,15 @@ class EstEnrol {
                     new JcaContentVerifierProviderBuilder()
                         .build(csr.getSubjectPublicKeyInfo()));
                 IO.println("server: " + ((HttpsExchange) ex).getSSLSession()
-                    .getProtocol() + ", user " + USER + ", CSR signature " + pop);
+                    .getProtocol() + ", " + USER + " asks for " + csr.getSubject()
+                    + ", signature " + pop);
+                RDN[] cn = csr.getSubject().getRDNs(BCStyle.CN);
+                if (!pop || cn.length != 1
+                        || !USER.equals(cn[0].getFirst().getValue().toString())) {
+                    ex.sendResponseHeaders(403, -1);     // no proof, or not its name
+                    ex.close();
+                    return;
+                }
                 X509CertificateHolder cert = issue(caName, caKeys.getPrivate(),
                     csr.getSubject(), csr.getPublicKey(), false, null);
                 reply(ex, "application/pkcs7-mime; smime-type=certs-only",
@@ -226,6 +239,14 @@ class EstEnrol {
                 new JcaHttpAuthBuilder(USER, "guess".toCharArray()).build());
         } catch (ESTException e) {
             IO.println("wrong password: HTTP " + e.getStatusCode());
+        }
+        try {
+            est.simpleEnroll(false, new JcaPKCS10CertificationRequestBuilder(
+                new X500Name("CN=device-18"), device.getPublic())
+                .build(new JcaContentSignerBuilder(sigAlg).build(device.getPrivate())),
+                new JcaHttpAuthBuilder(USER, PASSWORD).build());
+        } catch (ESTException e) {
+            IO.println("another name:   HTTP " + e.getStatusCode());
         }
 
         EnrollmentResponse r = est.simpleEnroll(false, csr,
